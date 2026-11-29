@@ -1,0 +1,11 @@
+{
+  "appId": "com.gt2d.grandtown2d",
+  "appName": "Grand Town 2D",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0d1321"
+  }
+}

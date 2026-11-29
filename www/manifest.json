@@ -1,0 +1,17 @@
+{
+  "name": "GT2D — Grand Town 2D",
+  "short_name": "GT2D",
+  "description": "Simulador 2D de mundo aberto side-scrolling em Pixel Art com 7 ilhas, veículos, empregos, lojas, propriedades e missões.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d1321",
+  "theme_color": "#1d2d44",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%231d2d44'/%3E%3Ctext x='96' y='118' font-family='monospace' font-weight='bold' font-size='54' fill='%23ffb703' text-anchor='middle'%3EGT2D%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

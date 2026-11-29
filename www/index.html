@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1321" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>GT2D — Grand Town 2D (V3)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- TELA DE CARREGAMENTO + TRATAMENTO DE FALHA -->
+  <div id="loading-screen" class="overlay-screen active">
+    <div class="title-card">
+      <div class="title-badge">CARREGANDO MOTOR PHASER 3</div>
+      <h1 class="game-logo">GT<span>2D</span></h1>
+      <p id="loading-status" class="game-subtitle">Preparando as 7 ilhas de Grand Town...</p>
+      <div class="load-bar-track"><div id="loading-bar" class="load-bar-fill"></div></div>
+      <div id="loading-error" class="loading-error hidden">
+        <p id="loading-error-msg">Não foi possível carregar o motor Phaser 3. Verifique sua conexão com a internet no primeiro acesso.</p>
+        <button id="btn-retry-load" class="btn-primary">↻ Tentar Novamente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE TÍTULO / MENU PRINCIPAL -->
+  <div id="title-screen" class="overlay-screen hidden">
+    <div class="title-card">
+      <div class="title-badge">VERSÃO 3.0 • PIXEL ART OPEN WORLD</div>
+      <h1 class="game-logo">GT<span>2D</span></h1>
+      <p class="game-subtitle">GRAND TOWN 2D — 7 ILHAS • INTERIORES EXPLORÁVEIS • GARAGENS & MISSÕES</p>
+      <div class="title-actions">
+        <button id="btn-continue" class="btn-primary hidden">▶ CONTINUAR JOGO SALVO</button>
+        <button id="btn-new-game" class="btn-primary">★ NOVO JOGO</button>
+        <button id="btn-title-credits" class="btn-secondary">ⓘ CRÉDITOS</button>
+      </div>
+      <div class="title-footer">
+        Desenvolvido por <strong>Lucas Silva Azevedo</strong> • Discord: <code>f15w0two</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD PRINCIPAL -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hud-row">
+        <div class="hud-avatar" id="hud-avatar"></div>
+        <div class="hud-bars">
+          <div class="bar-wrap"><span class="bar-icon">❤</span><div class="bar-track"><div id="bar-hp" class="bar-fill hp"></div></div><span id="txt-hp" class="bar-val">100</span></div>
+          <div class="bar-wrap"><span class="bar-icon">⚡</span><div class="bar-track"><div id="bar-en" class="bar-fill en"></div></div><span id="txt-en" class="bar-val">100</span></div>
+          <div class="money-row">
+            <span class="cash" id="txt-cash">R$ 1.500</span>
+            <span class="bank" id="txt-bank">🏦 R$ 2.000</span>
+          </div>
+        </div>
+      </div>
+      <div class="wanted-row" id="wanted-row"></div>
+    </div>
+
+    <div class="hud-top-center">
+      <div class="location-pill">
+        <span id="txt-island">Ilha Central</span>
+        <span class="sep">•</span>
+        <span id="txt-time">09:00</span>
+        <span class="sep">•</span>
+        <span id="txt-weather">☀ Sol</span>
+      </div>
+      <div id="mission-banner" class="mission-banner hidden">
+        <span id="txt-mission-obj">Objetivo ativo</span>
+      </div>
+      <div id="race-banner" class="race-banner hidden">
+        <span id="txt-race-info">🏁 Corrida: 00.0s</span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <canvas id="minimap-canvas" width="184" height="50" title="Toque para abrir o Mapa Completo"></canvas>
+      <div class="hud-menu-btns">
+        <button class="hud-icon-btn" data-menu="map" title="Mapa Completo">🗺</button>
+        <button class="hud-icon-btn" data-menu="missions" title="Missões e Corridas">★</button>
+        <button class="hud-icon-btn" data-menu="jobs" title="Empregos">💼</button>
+        <button class="hud-icon-btn" data-menu="inventory" title="Inventário">🎒</button>
+        <button class="hud-icon-btn" data-menu="character" title="Personagem">👤</button>
+        <button class="hud-icon-btn" data-menu="vehicles" title="Garagem e Veículos">🚗</button>
+        <button class="hud-icon-btn" data-menu="properties" title="Propriedades">🏠</button>
+        <button class="hud-icon-btn" data-menu="settings" title="Configurações e Save">⚙</button>
+        <button class="hud-icon-btn" data-menu="credits" title="Créditos">ⓘ</button>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div id="context-prompt" class="context-prompt hidden">
+      <span id="context-prompt-text">Pressione [E] para interagir</span>
+    </div>
+
+    <div id="vehicle-hud" class="vehicle-hud hidden">
+      <div class="veh-name" id="veh-hud-name">Sedã Urbano</div>
+      <div class="veh-stats">
+        <span id="veh-hud-speed">0 km/h</span>
+        <span>⛽ <span id="veh-hud-fuel">100%</span></span>
+        <span>🔧 <span id="veh-hud-hp">100%</span></span>
+      </div>
+    </div>
+
+    <div id="mobile-controls">
+      <div class="ctrl-left">
+        <button id="btn-left" class="touch-btn dir-btn" aria-label="Esquerda">◀</button>
+        <button id="btn-right" class="touch-btn dir-btn" aria-label="Direita">▶</button>
+      </div>
+      <div class="ctrl-right" id="ctrl-foot">
+        <div class="ctrl-row">
+          <button id="btn-run" class="touch-btn act-btn" aria-label="Correr">🏃</button>
+          <button id="btn-jump" class="touch-btn act-btn" aria-label="Pular">⬆</button>
+          <button id="btn-crouch" class="touch-btn act-btn" aria-label="Agachar">⬇</button>
+        </div>
+        <div class="ctrl-row">
+          <button id="btn-interact" class="touch-btn act-btn accent" aria-label="Interagir">✋</button>
+          <button id="btn-vehicle" class="touch-btn act-btn gold" aria-label="Veículo">🚗</button>
+        </div>
+      </div>
+      <div class="ctrl-right hidden" id="ctrl-drive">
+        <div class="ctrl-row">
+          <button id="btn-horn" class="touch-btn act-btn" aria-label="Buzina">📢</button>
+          <button id="btn-exit-veh" class="touch-btn act-btn gold" aria-label="Sair">🚪</button>
+        </div>
+        <div class="ctrl-row">
+          <button id="btn-brake" class="touch-btn pedal-btn brake">FREIO</button>
+          <button id="btn-gas" class="touch-btn pedal-btn gas">ACELERAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="modal-title">Menu</h2>
+        <button id="modal-close" class="modal-close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CDNS = [
+        'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js',
+        'https://unpkg.com/phaser@3.80.1/dist/phaser.min.js'
+      ];
+      const bar = document.getElementById('loading-bar');
+      const status = document.getElementById('loading-status');
+      const errBox = document.getElementById('loading-error');
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = () => resolve(src);
+          s.onerror = () => reject(new Error('Falha ao carregar: ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      const GAME_SCRIPTS = [
+        'js/config.js',
+        'js/audio.js',
+        'js/pixelArt.js',
+        'js/world.js',
+        'js/entities.js',
+        'js/interiors.js',
+        'js/systems.js',
+        'js/ui.js',
+        'js/save.js',
+        'js/main.js'
+      ];
+
+      async function boot() {
+        errBox.classList.add('hidden');
+        bar.style.width = '12%';
+        status.textContent = 'Carregando motor Phaser 3...';
+        let phaserOk = typeof window.Phaser !== 'undefined';
+        for (let i = 0; i < CDNS.length && !phaserOk; i++) {
+          try {
+            await loadScript(CDNS[i]);
+            phaserOk = typeof window.Phaser !== 'undefined';
+          } catch (e) {}
+        }
+        if (!phaserOk) {
+          status.textContent = 'Erro ao carregar Phaser 3.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        bar.style.width = '38%';
+        for (let i = 0; i < GAME_SCRIPTS.length; i++) {
+          status.textContent = 'Carregando módulo ' + GAME_SCRIPTS[i] + '...';
+          await loadScript(GAME_SCRIPTS[i]);
+          bar.style.width = (40 + Math.round(((i + 1) / GAME_SCRIPTS.length) * 60)) + '%';
+        }
+        status.textContent = 'Pronto!';
+        if (window.GT2D_BOOT_READY) window.GT2D_BOOT_READY();
+      }
+
+      document.getElementById('btn-retry-load').onclick = boot;
+      boot();
+    })();
+  </script>
+</body>
+</html>
